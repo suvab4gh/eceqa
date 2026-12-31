@@ -1,0 +1,9 @@
+{
+  "archive": "https://gate2027.iitm.ac.in/download",
+  "2026": { "paper": "https://gate2027.iitm.ac.in/static/doc/download/2026/QPs/EC.pdf", "key": "https://gate2027.iitm.ac.in/static/doc/download/2026/Keys/EC_Keys.pdf" },
+  "2025": { "paper": "https://gate2027.iitm.ac.in/static/doc/download/2025/EC2025.pdf", "key": "https://gate2027.iitm.ac.in/static/doc/download/2025_Key/EC_Keys.pdf" },
+  "2024": { "paper": "https://gate2027.iitm.ac.in/static/doc/download/2024/EC24S7.pdf", "key": "https://gate2027.iitm.ac.in/static/doc/download/2024/ECFinalAnswerKey.pdf" },
+  "2023": { "paper": "https://gate2027.iitm.ac.in/static/doc/download/2023/ec_2023.pdf", "key": "https://gate2027.iitm.ac.in/static/doc/download/Answer_keys2023/EC_ANS_GATE2023.pdf" },
+  "2022": { "paper": "https://gate2027.iitm.ac.in/static/doc/download/2022/ec_2022.pdf", "key": "https://gate2027.iitm.ac.in/static/doc/download/Answer_keys2022/ec_2022.pdf" },
+  "2021": { "paper": "https://gate2027.iitm.ac.in/static/doc/download/2021/ec_2021.pdf", "key": "https://gate2027.iitm.ac.in/static/doc/download/Answer_keys2021/ec_2021.pdf" }
+}

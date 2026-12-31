@@ -1,0 +1,146 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import papers from '../../data/gate-papers.json';
+import { sections } from '../../data/syllabus.json';
+import ideas from '../../data/ideas.json';
+import links from '../../data/links.json';
+import guesses from '../../data/guesses.json';
+import { REPO, to } from '../../site.js';
+
+export async function getStaticPaths() {
+  const topics = await getCollection('topics');
+  return topics.map((topic) => ({ params: { id: topic.id }, props: { topic, topics } }));
+}
+
+const { topic, topics } = Astro.props;
+const { title, goal, needs, gate, sources, story, drawing, section } = topic.data;
+const { Content } = await render(topic);
+const first = needs.map((n) => topics.find((t) => t.id === n));
+const next = topics.filter((t) => t.data.needs.includes(topic.id));
+const guess = guesses[topic.id];
+// What to open next: a lesson that builds on this one, else the next in the subject, else the next subject.
+const order = [...topics].sort((a, b) => a.data.section - b.data.section || a.data.year - b.data.year || a.id.localeCompare(b.id));
+const onward = next[0] ?? order[(order.findIndex((t) => t.id === topic.id) + 1) % order.length];
+const name = (id) => topics.find((t) => t.id === id)?.data.title;
+const ties = links.filter((l) => l.a === topic.id || l.b === topic.id).map((l) => ({ id: l.a === topic.id ? l.b : l.a, say: l.say })).filter((l) => name(l.id));
+const mine = ideas.filter((i) => i.seen.some((s) => s.topic === topic.id));
+const levels = [['btech', 'BTech'], ['masters', "Master's"], ['phd', 'PhD'], ['all', 'All']];
+const kinds = { book: 'Book', video: 'Video', paper: 'Paper', course: 'Course', notes: 'Notes' };
+---
+<Base title={`${title} | eceqa`} description={goal}>
+  <div class="bench">
+    <div class="stage" data-viz={topic.id} data-story={JSON.stringify(story)} data-drawing={drawing}>
+      <p class="loading">Loading the drawing</p>
+    </div>
+
+    <article class="lesson">
+      <header class="intro">
+        <p class="crumb"><a href={to(`/topics/#subject-${section}`)}>{sections[section - 1].name}</a></p>
+        <h1>{title}</h1>
+        <p class="lead">{goal}</p>
+        {first.length > 0 && <p class="needs">Read first: {first.map((t, i) => <>{i > 0 && ', '}<a href={to(`/topics/${t.id}/`)}>{t.data.title}</a></>)}</p>}
+      </header>
+
+      <section class="guess" data-id={topic.id} data-guess={JSON.stringify(guess)}><p class="ask">{guess.q}</p></section>
+
+      <fieldset class="levels">
+        <legend>Show me the text for</legend>
+        {levels.map(([v, name]) => <label><input type="radio" name="level" value={v} /><span>{name}</span></label>)}
+      </fieldset>
+
+      <div class="prose"><Content /></div>
+
+      {(ties.length > 0 || mine.length > 0) && (
+        <section class="ties">
+          <h2>How this connects</h2>
+          {mine.map((i) => (
+            <div class="idea">
+              <h3><a href={to(`/ideas/#${i.id}`)}>{i.name}</a></h3>
+              <p>{i.core} Here it is <strong>{i.seen.find((s) => s.topic === topic.id).as}</strong>. The same idea elsewhere:</p>
+              <ul>{i.seen.filter((s) => s.topic !== topic.id && name(s.topic)).map((s) => <li><a href={to(`/topics/${s.topic}/`)}>{name(s.topic)}</a>: {s.as}</li>)}</ul>
+            </div>
+          ))}
+          {ties.length > 0 && <h3>Why these topics belong together</h3>}
+          <ul class="next">{ties.map((l) => <li><a href={to(`/topics/${l.id}/`)}>{name(l.id)}</a><p>{l.say}</p></li>)}</ul>
+        </section>
+      )}
+
+      {gate.length > 0 && (
+        <section class="gate">
+          <h2>Asked in GATE</h2>
+          <p>Past questions in our own words. Try each one before you open the answer.</p>
+          {gate.map((g) => (
+            <div class="asked">
+              <h3>EC {g.year}, question {g.q}</h3>
+              <p>{g.asks}</p>
+              <details>
+                <summary>Show the answer</summary>
+                <p>{g.solve}</p>
+                <p><strong>Official key: {g.key}</strong></p>
+                <p><a href={papers[g.year].paper}>Question paper</a> and <a href={papers[g.year].key}>answer key</a>, from IIT Madras</p>
+              </details>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <section>
+        <h2>Go deeper</h2>
+        <ul class="sources">
+          {sources.map((s) => <li><a href={s.url}>{s.title}</a><span>{kinds[s.kind]}, {s.by}</span><p>{s.use}</p></li>)}
+        </ul>
+      </section>
+
+      {next.length > 0 && (
+        <section>
+          <h2>Read next</h2>
+          <ul class="next">{next.map((t) => <li><a href={to(`/topics/${t.id}/`)}>{t.data.title}</a><p>{t.data.goal}</p></li>)}</ul>
+        </section>
+      )}
+
+      <section class="end">
+        <button type="button" class="go" id="done" aria-pressed="false">I understand this now</button>
+        <p class="note">This fills the lesson's blocks on <a href={to('/topics/')}>your chip</a>. It is kept in this browser only.</p>
+        <h2>Before you go</h2>
+        <p class="ask">{guesses[onward.id].q}</p>
+        <p>Find out in <a href={to(`/topics/${onward.id}/`)}>{onward.data.title}</a>.</p>
+      </section>
+
+      {REPO && (
+        <p class="fix">Found a mistake? <a href={`${REPO}/issues/new?template=mistake.yml&title=${encodeURIComponent(`Mistake in: ${title}`)}`}>Tell us</a>, or <a href={`${REPO}/edit/main/src/content/topics/${topic.id}.md`}>fix this page yourself</a>.</p>
+      )}
+    </article>
+  </div>
+</Base>
+
+<script>
+  import { mountAll } from '../../viz/lib/stage.js';
+  import { ask } from '../../guess.js';
+  import { load, save } from '../../study.js';
+  mountAll();
+
+  // A guess before the text. Afterwards the drawing goes to the step that shows the answer.
+  const box = document.querySelector('.guess'), id = box.dataset.id, g = JSON.parse(box.dataset.guess), stage = document.querySelector('.bench > .stage');
+  ask(box, id, g, () => {
+    stage.dispatchEvent(new CustomEvent('beat', { detail: g.beat }));
+    const see = Object.assign(document.createElement('button'), { type: 'button', className: 'set', textContent: 'See it in the drawing' });
+    see.addEventListener('click', () => stage.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+    box.append(see);
+  });
+
+  const done = document.getElementById('done');
+  const name = () => { const is = !!load().done[id]; done.setAttribute('aria-pressed', is); done.textContent = is ? 'Understood. Undo?' : 'I understand this now'; };
+  done.addEventListener('click', () => { save((s) => { if (s.done[id]) delete s.done[id]; else s.done[id] = Date.now(); }); name(); });
+  save((s) => { s.last = { id, at: Date.now() }; });
+  name();
+
+  const root = document.documentElement;
+  for (const r of document.querySelectorAll('.levels input')) {
+    r.checked = r.value === root.dataset.level;
+    r.addEventListener('change', () => {
+      root.dataset.level = r.value;
+      try { localStorage.setItem('level', r.value); } catch { /* private window: the choice lasts for this page */ }
+    });
+  }
+</script>

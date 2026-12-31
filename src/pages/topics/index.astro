@@ -1,0 +1,113 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ideas from '../../data/ideas.json';
+import links from '../../data/links.json';
+import { sections } from '../../data/syllabus.json';
+import { to } from '../../site.js';
+
+const topics = await getCollection('topics');
+const lesson = new Map(topics.flatMap((t) => t.data.covers.map((name) => [name, t])));
+const items = sections.flatMap((s) => s.groups.flatMap((g) => g.items));
+const done = items.filter((i) => lesson.has(i)).length;
+
+// Within a year, a topic comes after the ones it needs.
+const depth = (id) => Math.max(0, ...topics.find((t) => t.id === id).data.needs.map((n) => 1 + depth(n)));
+// Which lessons touch which, for the wires on the map.
+const wires = Object.fromEntries(topics.map((t) => {
+  const near = new Map();
+  for (const l of links) if (l.a === t.id || l.b === t.id) near.set(l.a === t.id ? l.b : l.a, l.say);
+  for (const i of ideas) if (i.seen.some((s) => s.topic === t.id)) for (const s of i.seen) if (s.topic !== t.id && !near.has(s.topic)) near.set(s.topic, `${i.name}: ${s.as}`);
+  return [t.id, [...near].filter(([id]) => topics.some((x) => x.id === id))];
+}));
+const titles = Object.fromEntries(topics.map((t) => [t.id, t.data.title]));
+const years = [1, 2, 3, 4].map((y) => topics.filter((t) => t.data.year === y).sort((a, b) => depth(a.id) - depth(b.id) || a.data.section - b.data.section));
+const names = ['First year', 'Second year', 'Third year', 'Fourth year'];
+---
+<Base title="Topics | eceqa" description="All topics of the GATE 2027 EC syllabus with an interactive lesson for each, by subject and by year.">
+  <section class="map" id="map">
+    <h1>Topics</h1>
+    <p>The {items.length} topics of the GATE 2027 EC syllabus, laid out like blocks on a chip. {done === items.length ? `${topics.length} lessons cover all of them.` : `So far ${topics.length} lessons cover ${done} of them.`} When you finish a lesson, press “I understand this now” at its end, and its blocks fill with <strong class="key-done">metal</strong>. Point at a block to see which topics it is wired to.</p>
+    <label class="find">Find a topic <input type="search" id="find" placeholder="sampling, MOSFET, Smith chart" autocomplete="off" /></label>
+    <p class="found" id="found" aria-live="polite"></p>
+    <div class="die" data-wires={JSON.stringify(wires)} data-titles={JSON.stringify(titles)}>
+      {sections.map((s) => (
+        <section class="block" data-block={s.id} id={`subject-${s.id}`}>
+          <h2>{s.name}</h2>
+          {s.groups.map((g) => (
+            <div class="row">
+              <h3>{g.name}</h3>
+              <ul class="cells">
+                {g.items.map((i) => {
+                  const t = lesson.get(i);
+                  return <li data-name={`${i} ${g.name} ${s.name} ${t?.data.title ?? ''}`.toLowerCase()}>{t ? <a href={to(`/topics/${t.id}/`)} data-topic={t.id}>{i}</a> : <span>{i}</span>}</li>;
+                })}
+              </ul>
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="years" id="years">
+    <h2>Year by year</h2>
+    <p>The lessons in the order most BTech courses meet them. Colleges differ. Each lesson names the ones to read before it.</p>
+    <div class="year-grid">
+      {years.map((list, i) => list.length > 0 && (
+        <div>
+          <h3>{names[i]}</h3>
+          <ul>{list.map((t) => <li><a href={to(`/topics/${t.id}/`)} data-topic={t.id}>{t.data.title}</a></li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { load } from '../../study.js';
+
+  const mine = () => { const s = load(); for (const a of document.querySelectorAll('a[data-topic]')) a.classList.toggle('done', !!s.done[a.dataset.topic]); };
+  mine(); addEventListener('study', mine);
+
+  // Wires: from the block under the pointer to every lesson it shares an idea with.
+  const die = document.querySelector('.die'), wires = JSON.parse(die.dataset.wires), titles = JSON.parse(die.dataset.titles);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), why = document.createElement('div');
+  svg.setAttribute('class', 'wires'); svg.setAttribute('aria-hidden', 'true');
+  why.className = 'why'; why.setAttribute('aria-live', 'polite');
+  die.append(svg, why);
+  const off = () => { svg.replaceChildren(); why.hidden = true; die.querySelectorAll('.wired').forEach((e) => e.classList.remove('wired')); };
+  function on(a) {
+    off();
+    const near = wires[a.dataset.topic], frame = die.getBoundingClientRect();
+    const mid = (e) => { const r = e.getBoundingClientRect(); return [r.left - frame.left + r.width / 2, r.top - frame.top + r.height / 2]; };
+    const [x0, y0] = mid(a);
+    svg.innerHTML = near.map(([id]) => {
+      const cell = die.querySelector(`[data-topic="${id}"]`), [x, y] = mid(cell);
+      cell.classList.add('wired');
+      return `<path d="M${x0} ${y0}V${(y0 + y) / 2}H${x}V${y}"/>`;
+    }).join('');
+    a.classList.add('wired');
+    why.replaceChildren(Object.assign(document.createElement('h4'), { textContent: titles[a.dataset.topic] }), document.createElement('ul'));
+    why.lastChild.append(...near.slice(0, 6).map(([id, say]) => { const li = document.createElement('li'), b = document.createElement('b'); b.textContent = titles[id]; li.append(b, ` ${say}`); return li; }));
+    why.hidden = !near.length;
+    why.style.top = `${a.getBoundingClientRect().bottom - frame.top + 10}px`;
+    why.style.left = `${Math.max(0, Math.min(frame.width - 380, x0 - 190))}px`;
+  }
+  off();
+  for (const type of ['pointerover', 'focusin']) die.addEventListener(type, (e) => { const a = e.target.closest?.('a[data-topic]'); if (a && e.pointerType !== 'touch') on(a); else if (!e.target.closest?.('.why')) off(); });
+  die.addEventListener('pointerleave', off);
+
+  const box = document.getElementById('find'), found = document.getElementById('found');
+  const cells = [...document.querySelectorAll('.cells li')];
+  box.addEventListener('input', () => {
+    const words = box.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let hits = 0, written = 0;
+    for (const c of cells) {
+      const hit = words.every((w) => c.dataset.name.includes(w));
+      c.classList.toggle('dim', !hit);
+      if (hit) { hits++; if (c.querySelector('a')) written++; }
+    }
+    found.textContent = !words.length ? '' : hits ? `${hits} found, ${written} with a lesson.` : 'Nothing in the syllabus matches. Try a shorter word.';
+  });
+</script>

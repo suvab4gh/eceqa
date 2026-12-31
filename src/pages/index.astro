@@ -1,0 +1,185 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ideas from '../data/ideas.json';
+import links from '../data/links.json';
+import guesses from '../data/guesses.json';
+import { sections } from '../data/syllabus.json';
+import { to } from '../site.js';
+
+const topics = await getCollection('topics');
+const count = sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.items.length, 0), 0);
+const titles = Object.fromEntries(topics.map((t) => [t.id, t.data.title]));
+// Each guess opens its lesson's drawing at one step of the story, with the sliders that step moves.
+const quiz = Object.fromEntries(topics.map((t) => {
+  const g = guesses[t.id], upTo = t.data.story.slice(0, g.beat + 1), sets = upTo.map((b) => b.set ?? {});
+  return [t.id, { ...g, start: Object.assign({}, ...sets), only: Object.keys(sets.at(-1)).slice(0, 2).join(','), view: upTo.findLast((b) => b.view)?.view, say: upTo.at(-1).say }];
+}));
+const path = [
+  { step: 'sound', name: 'A string', topic: 'heat-wave', icon: 'M4 16H60M8 10V22M56 10V22M8 16Q32 2 56 16Q32 30 8 16' },
+  { step: 'amp', name: 'Amplifier', topic: 'mosfet-amplifier', icon: 'M2 16H18M18 4V28L46 16ZM46 16H62', knob: { name: 'gain', label: 'Gain', min: 0.5, max: 20, value: 1.8, log: true } },
+  { step: 'filter', name: 'Filter', topic: 'frequency-response', icon: 'M2 10H12L15 4L21 16L27 4L33 16L36 10H62M48 10V18M41 18H55M41 23H55M48 23V31', knob: { name: 'cut', label: 'Passes up to', min: 400, max: 15500, value: 3400, log: true } },
+  { step: 'sampler', name: 'Sampler', topic: 'sampling', icon: 'M2 20H22M22 20L42 8M44 20H62M22 17V23M44 17V23', knob: { name: 'fs', label: 'Looks per second', min: 1500, max: 32000, value: 8000, log: true } },
+  { step: 'bits', name: 'Converter', topic: 'converters', icon: 'M4 28H14V21H24V14H34V8H44V4H60', knob: { name: 'bits', label: 'Bits', min: 1, max: 14, value: 8, step: 1 } },
+  { step: 'radio', name: 'Radio', topic: 'qam-noise', icon: 'M32 31V12M32 12L20 2M32 12L44 2M32 12V2M10 8Q4 16 10 24M54 8Q60 16 54 24', knob: { name: 'snr', label: 'Signal over noise', min: 0, max: 14, value: 10, step: 0.5 } },
+  { step: 'ear', name: 'Your ear', topic: 'pcm', icon: 'M16 11H24L36 3V29L24 21H16ZM43 10Q48 16 43 22M49 5Q58 16 49 27' },
+];
+const features = [
+  ['A guess before you read', 'One question to commit to. The ones you miss come back after a day.'],
+  ['A drawing that obeys the physics', 'Move the sliders and it recomputes. A short story walks you through it.', '/topics/pn-junction/', 'Try a p-n junction'],
+  ['Small experiments in the text', 'The hard sentence has a drawing beside it, so you can test it at once.', '/topics/sampling/', 'Try sampling'],
+  ['Three levels', 'BTech, Master’s and a PhD refresher of the same topic. Read the one you need.'],
+  ['Shortcuts and usual mistakes', 'What to know by heart for an exam, and where people slip.'],
+  ['How it connects', `The reason two topics belong together, and ${ideas.length} ideas that return under other names.`, '/ideas/', 'See the connections'],
+  ['Checked numbers', 'Printed answers are recomputed by a program before the site goes online.', '/checks/', 'How it is checked'],
+  ['A chip that fills up', 'Finish a lesson and its blocks turn to metal on your map. It stays in your browser.', '/topics/', 'Open the map'],
+];
+const clean = { gain: 1.8, cut: 3400, fs: 8000, bits: 8, snr: 10 };
+const tries = [
+  ['Digital telephone', {}, 'Up to 3.4 kHz, 8000 looks a second, 8 bits each: 64 kbit/s. Telephone exchanges have worked like this since the 1970s.'],
+  ['Overload the amplifier', { gain: 14 }, 'The supply cuts the tops off. That makes new tones which nobody played. Guitarists do it on purpose.'],
+  ['Forget the filter', { cut: 15500, fs: 3000 }, 'The overtones are too fast for the sampler. They come back as low false ones, and nothing later can take them out.'],
+  ['Only three bits', { bits: 3 }, 'Eight levels for everything. The rounding error follows the music around like a growl.'],
+  ['Far from the mast', { snr: 3 }, 'Noise flips one bit in 44. A wrong first bit is a loud click. A wrong last bit you never notice.'],
+  ['As good as it gets', { cut: 15500, fs: 32000, bits: 14, snr: 13 }, 'Hard to tell from the string. The price: seven times as many bits as the telephone.'],
+].map(([name, set, told]) => ({ name, told, set: JSON.stringify({ ...clean, ...set }) }));
+---
+<Base title="eceqa: see how electronics works" description="Interactive 3D drawings for electronics and communication engineering, from first year to PhD, following the GATE 2027 EC syllabus.">
+  <p class="again" id="again" hidden></p>
+
+  <section class="hero">
+    <div class="hero-words">
+      <h1>See how electronics works</h1>
+      <p class="lead">Drawings you can move for every topic in electronics and communication engineering. Change something, watch the physics answer, then read why, from first year to PhD.</p>
+      <p><a class="go" href={to('/topics/')}>Browse all topics</a> <a class="go quiet" href={to('/topics/#years')}>Start from first year</a></p>
+      <p class="note">{topics.length} lessons for the {count} topics of the GATE 2027 EC syllabus. Free and open source, with no account.</p>
+    </div>
+    <div>
+      <div class="stage small" data-viz="plane-waves" data-only="d" data-start={JSON.stringify({ g: 45, d: -90 })} data-drawing="A light wave in space. Its electric field in blue and its magnetic field in red turn like a screw."></div>
+      <p class="note">A light wave, drawn from its equations. Turn it with the mouse, and set the slider to 0° to stop it twisting.</p>
+    </div>
+  </section>
+
+  <section class="path" aria-labelledby="path">
+    <div class="intro-row">
+      <h2 id="path">Send a sound through four years of engineering</h2>
+      <p>Someone plucks a string. Five machines stand between it and your ear. Spoil any of them and listen to what it does. Each one opens a lesson.</p>
+    </div>
+    <ol class="rail">
+      {path.map((c) => (
+        <li data-step={c.step}>
+          <svg viewBox="0 0 64 32" aria-hidden="true"><path d={c.icon} /></svg>
+          <h3><a href={to(`/topics/${c.topic}/`)}>{c.name}</a></h3>
+          <canvas aria-hidden="true"></canvas>
+          <p class="effect"></p>
+          {c.knob && (
+            <label class="slide"><span>{c.knob.label}</span><output></output>
+              <input type="range" name={c.knob.name} data-log={c.knob.log} min={c.knob.log ? Math.log10(c.knob.min) : c.knob.min} max={c.knob.log ? Math.log10(c.knob.max) : c.knob.max} step={c.knob.log ? 'any' : c.knob.step} value={c.knob.log ? Math.log10(c.knob.value) : c.knob.value} />
+            </label>
+          )}
+        </li>
+      ))}
+    </ol>
+    <div class="desk">
+      <p class="hear"><button type="button" class="play" data-play>Hear what arrives</button> <button type="button" class="play quiet" data-play>Hear the string itself</button></p>
+      <div class="tries">{tries.map((t, i) => <button type="button" data-try={t.set} data-told={t.told} aria-pressed={i === 0 ? 'true' : 'false'}>{t.name}</button>)}</div>
+      <p class="told" aria-live="polite">{tries[0].told}</p>
+    </div>
+  </section>
+
+  <section class="subjects">
+    <h2>Eight subjects</h2>
+    <ul>
+      {sections.map((s) => { const n = topics.filter((t) => t.data.section === s.id).length; return (
+        <li>
+          <h3><a href={to(`/topics/#subject-${s.id}`)}>{s.name}</a></h3>
+          <p>{s.groups.map((g) => g.name).join(', ')}</p>
+          <p class="note">{n} lessons</p>
+        </li>
+      ); })}
+    </ul>
+  </section>
+
+  <section class="features">
+    <h2>What every lesson gives you</h2>
+    <dl>
+      {features.map((f) => <div><dt>{f[0]}</dt><dd>{f[1]} {f[2] && <a href={to(f[2])}>{f[3]}</a>}</dd></div>)}
+    </dl>
+  </section>
+
+  <section class="wager" id="guess">
+    <div>
+      <h2>Guess first, then look</h2>
+      <p>A guess makes the answer stick, even a wrong one. Questions you miss come back after a day, the others after longer and longer.</p>
+      <div class="guess"><p class="ask">These questions need JavaScript.</p></div>
+      <p class="after" hidden><button type="button" class="go" id="more">Next question</button> <a id="open" href="#">Open the lesson</a></p>
+    </div>
+    <div class="reveal"><p class="cover">The drawing with the answer appears here.</p></div>
+  </section>
+
+  <section class="pair">
+    <h2>What have these two to do with each other?</h2>
+    <p class="two"><a href="#"></a><span aria-hidden="true"></span><a href="#"></a></p>
+    <p class="link" aria-live="polite"></p>
+    <p><button type="button" class="go" id="tie">Show the link</button> <a href={to('/ideas/')}>All {ideas.length} ideas that keep coming back</a></p>
+  </section>
+
+  <section class="last">
+    <h2>Where do you want to start?</h2>
+    <p><a class="go" href={to('/topics/')}>Browse all topics</a> <a class="go quiet" href={to('/library/')}>Free books, courses and papers</a></p>
+  </section>
+  <script type="application/json" id="data" set:html={JSON.stringify({ quiz, titles, links, base: to('/topics/') }).replaceAll('<', '\\u003c')} />
+</Base>
+
+<script>
+  import { mount } from '../viz/lib/stage.js';
+  import { bench } from '../home/bench.js';
+  import { ask } from '../guess.js';
+  import { due, load, pick } from '../study.js';
+
+  const data = JSON.parse(document.getElementById('data').textContent), $ = (q) => document.querySelector(q), url = (id) => `${data.base}${id}/`;
+  mount($('.hero .stage'));
+  bench($('.path'));
+
+  // Guess first, then look
+  const reveal = $('.reveal'), after = $('.after');
+  let current = '';
+  function show(id) {
+    const g = data.quiz[id], root = Object.assign(document.createElement('div'), { className: 'stage small' });
+    Object.assign(root.dataset, { viz: id, start: JSON.stringify(g.start), only: g.only, plots: '1', drawing: g.say, ...(g.view ? { view: g.view } : {}) });
+    reveal.replaceChildren(root, Object.assign(document.createElement('p'), { className: 'note', textContent: g.say }));
+    mount(root);
+  }
+  function question() {
+    current = pick(Object.keys(data.quiz), load(), current);
+    // A browser keeps only a few 3D views alive, so the last one is let go.
+    for (const c of reveal.querySelectorAll('.scene > canvas')) c.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+    reveal.replaceChildren(Object.assign(document.createElement('p'), { className: 'cover', textContent: 'The drawing with the answer appears here.' }));
+    after.hidden = true;
+    ask($('.wager .guess'), current, data.quiz[current], () => { show(current); $('#open').href = url(current); $('#open').textContent = `Open “${data.titles[current]}”`; after.hidden = false; });
+  }
+  $('#more').addEventListener('click', () => { question(); $('.wager .options button').focus({ preventScroll: true }); });
+  question();
+
+  // Two lessons and what ties them
+  const pairs = [...data.links].sort(() => Math.random() - 0.5), [one, two] = document.querySelectorAll('.two a'), tie = $('#tie'), link = $('.pair .link');
+  let at = -1;
+  function another() {
+    const l = pairs[at = (at + 1) % pairs.length];
+    one.href = url(l.a); one.textContent = data.titles[l.a]; two.href = url(l.b); two.textContent = data.titles[l.b];
+    link.textContent = ''; tie.textContent = 'Show the link'; $('.two').classList.remove('tied');
+  }
+  tie.addEventListener('click', () => { if (link.textContent) return another(); link.textContent = pairs[at].say; tie.textContent = 'Another pair'; $('.two').classList.add('tied'); });
+  another();
+
+  // What this reader has done
+  function mine() {
+    const s = load(), ids = Object.keys(data.titles), done = ids.filter((id) => s.done[id]).length, back = due(s.guess).filter((id) => data.quiz[id]).length, box = $('#again');
+    const bits = [];
+    if (s.last && data.titles[s.last.id]) bits.push('Carry on with ', Object.assign(document.createElement('a'), { href: url(s.last.id), textContent: data.titles[s.last.id] }), '. ');
+    if (back) bits.push(Object.assign(document.createElement('a'), { href: '#guess', textContent: back === 1 ? 'One question is' : `${back} questions are` }), ' ready to come back. ');
+    if (done) bits.push(`${done} of ${ids.length} lessons understood.`);
+    box.replaceChildren(...bits); box.hidden = !bits.length;
+  }
+  mine(); addEventListener('study', mine);
+</script>

@@ -1,0 +1,213 @@
+[
+  {
+    "id": "decay", "viz": "idea-decay", "name": "What is left leaves at its own rate",
+    "core": "If the speed of change is proportional to what remains, the answer is always e^(−x/τ).",
+    "why": "The equation is the same: dy/dx = −y/τ. Only the letters change. In time τ is a time constant, in space it is a length, in probability it is the mean.",
+    "short": "The first tangent hits zero at τ. After one τ 37% is left, after 2.3τ 10%, after 5τ under 1%. The half-life is 0.69τ.",
+    "seen": [
+      { "topic": "rlc-transients", "as": "the RC or L/R time constant", "sets": "R and C" },
+      { "topic": "odes", "as": "the complementary function", "sets": "the root m" },
+      { "topic": "carrier-transport", "as": "the carrier lifetime, and the diffusion length", "sets": "traps in the crystal" },
+      { "topic": "distributions", "as": "the exponential distribution: the chance of still waiting", "sets": "the average rate" },
+      { "topic": "heat-wave", "as": "the fading of each heat mode", "sets": "the mode number squared" },
+      { "topic": "transmission-line", "as": "loss along a cable", "sets": "resistance of the metal" },
+      { "topic": "plane-waves", "as": "skin depth", "sets": "frequency and conductivity" },
+      { "topic": "memories", "as": "a DRAM cell leaking its charge", "sets": "leakage and cell capacitance" },
+      { "topic": "amplifier-bandwidth", "as": "an amplifier's dominant pole", "sets": "the largest RC in the signal path" }
+    ]
+  },
+  {
+    "id": "second-order", "viz": "idea-resonance", "name": "Two stores of energy trading places",
+    "core": "Where energy can move between two stores, the system can ring, and one number ζ tells you how much.",
+    "why": "All of them are s² + 2ζω₀s + ω₀². The first term is one store, the last is the other, and the middle one is what eats the energy.",
+    "short": "Q = 1/(2ζ). It rings for about Q cycles. ζ = cos of the pole's angle. ζ = 0.7 gives 5% overshoot, ζ = 0.5 gives 16%, ζ = 1 none.",
+    "seen": [
+      { "topic": "rlc-transients", "as": "electric and magnetic energy, in C and L", "sets": "R" },
+      { "topic": "odes", "as": "complex roots of the characteristic equation", "sets": "the damping term" },
+      { "topic": "s-plane", "as": "a pair of poles off the real axis", "sets": "the angle of the poles" },
+      { "topic": "frequency-response", "as": "a peak in gain and a hump in group delay", "sets": "Q" },
+      { "topic": "digital-filters", "as": "poles close to the unit circle", "sets": "the pole radius" },
+      { "topic": "stability", "as": "phase margin: too little makes it ring", "sets": "delay inside the loop" },
+      { "topic": "controllers", "as": "overshoot after a step", "sets": "the derivative term" },
+      { "topic": "oscillators", "as": "ringing kept alive on purpose, ζ = 0", "sets": "the loop gain" },
+      { "topic": "compensation", "as": "peaking in a feedback amplifier", "sets": "the second pole" }
+    ]
+  },
+  {
+    "id": "projection", "viz": "idea-projection", "name": "How much of this is in that?",
+    "core": "Multiply two things entry by entry and add up. A large total means they are alike, zero means they have nothing in common.",
+    "why": "A signal is a vector with one entry per moment. So the dot product, the Fourier integral and the matched filter are the same sum.",
+    "short": "Zero total means “at right angles”, and things at right angles can be separated perfectly. Before you work out such an integral, look for symmetry: odd times even is zero.",
+    "seen": [
+      { "topic": "line-integrals", "as": "the dot product, and work along a path", "sets": "the angle between them" },
+      { "topic": "fourier-series", "as": "a Fourier coefficient", "sets": "which harmonic you test for" },
+      { "topic": "fourier-transform", "as": "X(f) at one frequency", "sets": "the test frequency" },
+      { "topic": "dft", "as": "one DFT bin", "sets": "the bin number" },
+      { "topic": "correlation", "as": "covariance, and the regression slope", "sets": "how the two move together" },
+      { "topic": "qam-noise", "as": "separating the sine and cosine messages", "sets": "the carrier phase" },
+      { "topic": "matched-filter", "as": "the matched filter, a dot product with the expected pulse", "sets": "the pulse energy" },
+      { "topic": "random-signals", "as": "autocorrelation: a signal against its own past", "sets": "the lag" }
+    ]
+  },
+  {
+    "id": "arrows", "viz": "idea-arrows", "name": "Adding arrows that each turn a little more",
+    "core": "Add N equal arrows, each turned by the same angle. In line they make a big sum. Curled into a circle they make zero.",
+    "why": "Every one of these is the sum 1 + e^jψ + e^j2ψ + … Only the meaning of the angle ψ changes: time, frequency, or direction.",
+    "short": "First zero at ψ = 2π/N. First side lobe −13 dB. More arrows: a taller and narrower peak. A peak comes back every ψ = 2π.",
+    "seen": [
+      { "topic": "antenna-array", "as": "the array factor", "sets": "spacing and direction" },
+      { "topic": "dft", "as": "leakage between bins", "sets": "how far the tone is from the bin" },
+      { "topic": "digital-filters", "as": "the response of a moving-average FIR filter", "sets": "frequency" },
+      { "topic": "ac-power", "as": "phasors adding round a circuit", "sets": "the phase of each part" },
+      { "topic": "transmission-line", "as": "standing waves: two arrows, forward and reflected", "sets": "distance from the load" },
+      { "topic": "reflection", "as": "a coating that cancels a reflection", "sets": "its thickness" },
+      { "topic": "matched-filter", "as": "echoes that add or cancel between symbols", "sets": "the delay of the echo" }
+    ]
+  },
+  {
+    "id": "width", "viz": "idea-width", "name": "Narrow here means wide there",
+    "core": "Squeeze something on one side of a Fourier pair and it spreads on the other. The product of the two widths cannot be beaten.",
+    "why": "To make a short thing out of waves you need many different waves, so that they cancel quickly outside it.",
+    "short": "Width × width ≈ 1. A 1 µs pulse needs about 1 MHz. An antenna 10 wavelengths long has a beam about 1/10 radian wide.",
+    "seen": [
+      { "topic": "fourier-transform", "as": "a short pulse needs much bandwidth", "sets": "pulse length" },
+      { "topic": "dft", "as": "a longer record separates closer tones", "sets": "record length" },
+      { "topic": "antenna-array", "as": "a longer antenna makes a narrower beam", "sets": "length in wavelengths" },
+      { "topic": "digital-filters", "as": "a longer FIR filter has a sharper edge", "sets": "the order M" },
+      { "topic": "frequency-response", "as": "a narrow filter rings for longer", "sets": "Q" },
+      { "topic": "matched-filter", "as": "faster symbols need a wider channel", "sets": "the symbol time" },
+      { "topic": "am-fm", "as": "bandwidth of a modulated wave", "sets": "how fast the message changes" }
+    ]
+  },
+  {
+    "id": "copies", "viz": "idea-copies", "name": "Sample one side, repeat the other",
+    "core": "Take samples on one side of a Fourier pair and the other side becomes a row of copies. If the copies overlap, information is lost.",
+    "why": "A row of spikes has a row of spikes as its transform. Multiplying by spikes on one side therefore convolves with spikes on the other, which means copying.",
+    "short": "Copies sit 1/(sample spacing) apart. Safe if the thing is narrower than that. For antennas the same rule reads: spacing at most λ/2.",
+    "seen": [
+      { "topic": "sampling", "as": "aliasing", "sets": "the sampling rate" },
+      { "topic": "fourier-series", "as": "a repeating signal has a spectrum of separate lines", "sets": "the period" },
+      { "topic": "dft", "as": "circular convolution and wrap-round", "sets": "the number of bins" },
+      { "topic": "antenna-array", "as": "grating lobes", "sets": "element spacing" },
+      { "topic": "energy-bands", "as": "bands that repeat with crystal momentum", "sets": "the spacing of the atoms" },
+      { "topic": "converters", "as": "images around the clock of a DAC", "sets": "the clock rate" }
+    ]
+  },
+  {
+    "id": "hill", "viz": "idea-hill", "name": "Climbing a hill on random kicks",
+    "core": "Heat gives each carrier a random energy. The share that can climb a hill of height E is e^(−E/kT), so a small change in height changes the current enormously.",
+    "why": "All of these count carriers in the tail of the same Boltzmann distribution. A voltage only moves the height of the hill.",
+    "short": "60 mV per factor of ten at room temperature. 18 mV doubles the current. 0.1 V is about 48 times.",
+    "seen": [
+      { "topic": "pn-junction", "as": "the diode law", "sets": "forward voltage" },
+      { "topic": "bjt", "as": "collector current against VBE", "sets": "base–emitter voltage" },
+      { "topic": "mos-capacitor", "as": "the current below threshold", "sets": "gate voltage, through a divider" },
+      { "topic": "energy-bands", "as": "the number of intrinsic carriers", "sets": "half the band gap" },
+      { "topic": "light-diodes", "as": "why open-circuit voltage grows so slowly with light", "sets": "the logarithm of the light" },
+      { "topic": "qam-noise", "as": "noise strong enough to cross a decision line (a bell curve here, not an exponential)", "sets": "distance over σ" }
+    ]
+  },
+  {
+    "id": "charge", "viz": "idea-charge", "name": "Charge, then field, then voltage",
+    "core": "Add up charge along x and you get the field. Add up the field and you get the voltage. Two integrals, always in that order.",
+    "why": "It is Gauss's law in one dimension: dE/dx = ρ/ε and dV/dx = −E.",
+    "short": "Flat charge gives a straight field and a curved voltage. The field is largest where the charge changes sign. The voltage is the area under the field, usually a triangle: ½ × peak × width.",
+    "seen": [
+      { "topic": "div-curl", "as": "divergence: field starts on charge", "sets": "charge density" },
+      { "topic": "pn-junction", "as": "the depletion region and its barrier", "sets": "doping on both sides" },
+      { "topic": "mos-capacitor", "as": "band bending under the gate", "sets": "gate voltage" },
+      { "topic": "carrier-transport", "as": "Poisson's equation", "sets": "carriers and dopants" },
+      { "topic": "maxwell", "as": "Gauss's law", "sets": "enclosed charge" }
+    ]
+  },
+  {
+    "id": "divider", "viz": "idea-divider", "name": "Two parts share one source",
+    "core": "Put two impedances across a source and each takes a share in proportion to itself.",
+    "why": "The same current flows through both. Loading, filters, matching and reflections are all this one ratio, looked at in different ways.",
+    "short": "For the most voltage, make the load large. For the most current, make it small. For the most power, make it equal. Equal also means no reflection.",
+    "seen": [
+      { "topic": "circuit-theorems", "as": "the loaded Thevenin source", "sets": "load over source resistance" },
+      { "topic": "ac-power", "as": "maximum power transfer", "sets": "load over source impedance" },
+      { "topic": "transmission-line", "as": "the reflection coefficient", "sets": "load over Z₀" },
+      { "topic": "frequency-response", "as": "an RC filter, a divider that changes with frequency", "sets": "ωRC" },
+      { "topic": "mos-capacitor", "as": "gate voltage shared between oxide and silicon", "sets": "the two capacitances" },
+      { "topic": "reflection", "as": "light reflected at glass", "sets": "the two refractive indices" },
+      { "topic": "memories", "as": "a DRAM cell sharing charge with its bit line", "sets": "the two capacitances" },
+      { "topic": "two-ports", "as": "one stage loading the next", "sets": "output and input impedance" }
+    ]
+  },
+  {
+    "id": "tangent", "viz": "idea-tangent", "name": "Zoom in and everything is straight",
+    "core": "Near one point any smooth curve looks like its tangent. So a small wiggle meets a linear circuit, even inside a very curved device.",
+    "why": "It is the Taylor series cut after the first term. The error is about half the second derivative times the wiggle squared.",
+    "short": "For a diode or BJT keep the wiggle under 5 mV. For a MOSFET keep it well under twice the overdrive.",
+    "seen": [
+      { "topic": "series", "as": "the first-order Taylor polynomial", "sets": "distance from the point" },
+      { "topic": "surfaces", "as": "the tangent plane", "sets": "the two partial slopes" },
+      { "topic": "mosfet-amplifier", "as": "the small-signal model and gm", "sets": "overdrive" },
+      { "topic": "bjt", "as": "gm = IC/VT", "sets": "collector current" },
+      { "topic": "pn-junction", "as": "the diode's small-signal resistance VT/I", "sets": "bias current" },
+      { "topic": "mirrors-diff-pair", "as": "the straight middle of a differential pair", "sets": "tail current" }
+    ]
+  },
+  {
+    "id": "feedback", "viz": "idea-feedback", "name": "Look at the result, then correct",
+    "core": "Compare the output with what you wanted and push against the difference. A large, unreliable gain A becomes a precise 1/β.",
+    "why": "Closed-loop gain is A/(1 + Aβ). When Aβ is large the A cancels out, and with it all its faults.",
+    "short": "Everything improves or worsens by the same factor 1 + Aβ: gain down, bandwidth up, error down. Turn the sign round and you get a latch or an oscillator.",
+    "seen": [
+      { "topic": "feedback", "as": "the control loop", "sets": "loop gain" },
+      { "topic": "op-amps", "as": "a virtual short between the inputs", "sets": "open-loop gain" },
+      { "topic": "mosfet-amplifier", "as": "source degeneration", "sets": "gm times the source resistor" },
+      { "topic": "controllers", "as": "a PID controller", "sets": "the three gains" },
+      { "topic": "digital-filters", "as": "an IIR filter, which feeds back its own past", "sets": "the feedback coefficients" },
+      { "topic": "oscillators", "as": "positive feedback, loop gain exactly 1", "sets": "phase round the loop" },
+      { "topic": "flip-flops", "as": "positive feedback that remembers one bit", "sets": "two gates in a ring" }
+    ]
+  },
+  {
+    "id": "bell", "viz": "idea-bell", "name": "Many small accidents make a bell",
+    "core": "Add many independent random effects and the total follows the bell curve, whatever each one looked like.",
+    "why": "Adding independent things convolves their curves, and repeated convolution smooths any shape into a bell. On the Fourier side it is repeated multiplication.",
+    "short": "Means add. Variances add. Standard deviations do not. The average of N readings is √N times steadier, so four times the work halves the error.",
+    "seen": [
+      { "topic": "distributions", "as": "the normal distribution", "sets": "mean and σ" },
+      { "topic": "binomial-poisson", "as": "the binomial for many tries", "sets": "n and p" },
+      { "topic": "qam-noise", "as": "Gaussian noise round each symbol", "sets": "noise power" },
+      { "topic": "carrier-transport", "as": "a diffusing crowd, each carrier walking at random", "sets": "√(2Dt)" },
+      { "topic": "convolution", "as": "a pulse convolved with itself again and again", "sets": "how many times" },
+      { "topic": "random-signals", "as": "thermal noise", "sets": "temperature and bandwidth" }
+    ]
+  },
+  {
+    "id": "modes", "viz": "idea-modes", "name": "Shapes that only change size",
+    "core": "Every linear system has special shapes that it scales but never bends. Break the input into them and each can be handled alone.",
+    "why": "They are eigenvectors. Between walls the special shapes are sine waves that fit a whole number of half waves, so only certain numbers are allowed.",
+    "short": "Mode n has n half waves. For waves its frequency goes as n. For an electron in a box its energy goes as n². If no half wave fits, nothing gets through: cut-off.",
+    "seen": [
+      { "topic": "eigenvectors", "as": "eigenvectors of a matrix", "sets": "the matrix" },
+      { "topic": "heat-wave", "as": "harmonics of a string", "sets": "its length" },
+      { "topic": "convolution", "as": "sine waves going through an LTI system", "sets": "H(jω)" },
+      { "topic": "s-plane", "as": "natural modes, one per pole", "sets": "the poles" },
+      { "topic": "energy-bands", "as": "electron waves in a crystal", "sets": "the lattice" },
+      { "topic": "waveguides", "as": "TE and TM modes with a cut-off frequency", "sets": "the width of the pipe" },
+      { "topic": "fibre", "as": "light modes in a core", "sets": "core size and index step" },
+      { "topic": "state-space", "as": "eigenvectors of the state matrix", "sets": "the state matrix" }
+    ]
+  },
+  {
+    "id": "duality", "viz": "idea-duality", "name": "Swap the names, keep the answer",
+    "core": "Exchange voltage with current, series with parallel, L with C, and every true sentence about circuits stays true.",
+    "why": "Kirchhoff's two laws are mirror images of each other, and so are v = Ri and i = Gv. So each result comes with a free twin.",
+    "short": "voltage ↔ current, series ↔ parallel, R ↔ G, L ↔ C, open ↔ short, Thevenin ↔ Norton, node ↔ mesh. In logic: AND ↔ OR, 0 ↔ 1.",
+    "seen": [
+      { "topic": "circuit-theorems", "as": "Thevenin and Norton, node and mesh", "sets": "which one is shorter" },
+      { "topic": "rlc-transients", "as": "RC charging and RL charging", "sets": "τ = RC or L/R" },
+      { "topic": "two-ports", "as": "z and y parameters", "sets": "ports open or shorted" },
+      { "topic": "fourier-transform", "as": "time and frequency", "sets": "which side is the pulse" },
+      { "topic": "karnaugh-map", "as": "grouping ones or grouping zeros", "sets": "which group is smaller" },
+      { "topic": "cmos-gates", "as": "series below, parallel above", "sets": "De Morgan's law" },
+      { "topic": "maxwell", "as": "electric and magnetic fields making each other", "sets": "ε and µ" }
+    ]
+  }
+]

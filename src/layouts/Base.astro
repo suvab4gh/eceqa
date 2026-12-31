@@ -1,0 +1,50 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
+import 'katex/dist/katex.min.css';
+import '../styles/site.css';
+import { getCollection } from 'astro:content';
+import { REPO, to } from '../site.js';
+
+const { title, description } = Astro.props;
+const total = (await getCollection('topics')).length;
+const here = Astro.url.pathname;
+const links = [['/', 'Home'], ['/topics/', 'Topics'], ['/ideas/', 'Connections'], ['/library/', 'Library'], ['/checks/', 'How it is checked']];
+---
+<!doctype html>
+<html lang="en" data-level="btech">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2312a06a' d='M0 5h16v6H0z'/%3E%3Cpath fill='%23d4213d' d='M6 0h4v16H6z'/%3E%3Cpath d='M1.5 6.5h3v3h-3zm10 0h3v3h-3z'/%3E%3C/svg%3E" />
+    <script is:inline>
+      try { document.documentElement.dataset.level = localStorage.getItem('level') || 'btech'; } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+    <header class="bar">
+      <a class="mark" href={to('/')}>eceqa</a>
+      <nav aria-label="Main">
+        {links.map(([p, name]) => <a href={to(p)} aria-current={here === to(p) ? 'page' : undefined}>{name}</a>)}
+        {REPO && <a href={REPO}>GitHub</a>}
+      </nav>
+      <a class="tally" href={to('/topics/')} data-total={total} hidden></a>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="foot">
+      <p>eceqa is open source. The code is under the MIT licence and the lessons are under CC BY-SA 4.0. It is not connected with GATE or any IIT.</p>
+    </footer>
+  </body>
+</html>
+
+<script>
+  import { load } from '../study.js';
+  const tally = document.querySelector('.tally');
+  const count = () => { const n = Object.keys(load().done).length; tally.hidden = !n; tally.textContent = `${n} of ${tally.dataset.total} understood`; };
+  count(); addEventListener('study', count);
+</script>

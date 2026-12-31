@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ideas from '../data/ideas.json';
+import { to } from '../site.js';
+
+const title = Object.fromEntries((await getCollection('topics')).map((t) => [t.id, t.data.title]));
+---
+<Base title="Connections | eceqa" description="Fourteen ideas that return all through electronics under different names, each with a drawing that shows them as one.">
+  <article class="page prose">
+    <h1>One idea, many names</h1>
+    <p class="lead">Electronics looks like hundreds of separate topics. Underneath, about fourteen ideas keep coming back with new names and new units. Learn one here and you already know half of the next chapter.</p>
+    <p>In each drawing, switch the setting. The curve stays the same. Only the words on it change.</p>
+    <ul class="idea-list">{ideas.map((i) => <li><a href={`#${i.id}`}>{i.name}</a></li>)}</ul>
+    {ideas.map((i) => (
+      <section id={i.id}>
+        <h2>{i.name}</h2>
+        <p>{i.core}</p>
+        <figure class="lab"><div class="stage" data-viz={i.viz} data-drawing={i.core}><p class="loading">Loading the drawing</p></div></figure>
+        <p><strong>Why it is the same.</strong> {i.why}</p>
+        <p><strong>Shortcut.</strong> {i.short}</p>
+        <table class="names">
+          <thead><tr><th>Topic</th><th>What it is called there</th><th>What sets it</th></tr></thead>
+          <tbody>
+            {i.seen.map((s) => <tr><td>{title[s.topic] ? <a href={to(`/topics/${s.topic}/`)}>{title[s.topic]}</a> : <span class="soon">lesson not written yet</span>}</td><td>{s.as}</td><td>{s.sets}</td></tr>)}
+          </tbody>
+        </table>
+      </section>
+    ))}
+  </article>
+</Base>
+
+<script>
+  import { mountAll } from '../viz/lib/stage.js';
+  mountAll();
+</script>

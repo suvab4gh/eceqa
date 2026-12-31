@@ -1,0 +1,80 @@
+{
+  "source": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EC_GATE2027_Syllabus.pdf",
+  "sections": [
+    {
+      "id": 1, "name": "Engineering mathematics",
+      "groups": [
+        { "name": "Linear algebra", "items": ["Vector space and basis", "Linear dependence and independence", "Matrix algebra", "Eigenvalues and eigenvectors", "Rank", "Solutions of linear equations"] },
+        { "name": "Calculus", "items": ["Mean value theorems", "Theorems of integral calculus", "Definite and improper integrals", "Partial derivatives", "Maxima and minima", "Multiple integrals", "Line, surface and volume integrals", "Taylor series"] },
+        { "name": "Differential equations", "items": ["Linear equations", "Euler-Cauchy equation", "Non-homogeneous equations", "Variation of parameters", "Complementary function and particular integral", "Partial differential equations", "Separation of variables", "Initial and boundary value problems"] },
+        { "name": "Vector analysis", "items": ["Vectors in plane and space", "Vector operations", "Gradient, divergence and curl", "Gauss's theorem", "Green's theorem", "Stokes' theorem"] },
+        { "name": "Complex analysis", "items": ["Analytic functions", "Cauchy's integral theorem", "Cauchy's integral formula", "Sequences and series", "Convergence tests", "Taylor and Laurent series", "Residue theorem"] },
+        { "name": "Probability and statistics", "items": ["Mean, median, mode and standard deviation", "Combinatorial probability", "Binomial distribution", "Poisson distribution", "Exponential distribution", "Normal distribution", "Joint and conditional probability", "Correlation and regression"] }
+      ]
+    },
+    {
+      "id": 2, "name": "Networks, signals and systems",
+      "groups": [
+        { "name": "Circuit analysis", "items": ["Node and mesh analysis", "Superposition", "Thevenin's theorem", "Norton's theorem", "Reciprocity"] },
+        { "name": "Sinusoidal steady state", "items": ["Phasors", "Complex power", "Maximum power transfer"] },
+        { "name": "Time and frequency domain", "items": ["RL, RC and RLC circuits", "Network equations by Laplace transform", "Two-port parameters", "Wye-delta transformation"] },
+        { "name": "LTI systems", "items": ["Definition and properties", "Causality and stability", "Impulse response and convolution", "Poles and zeros", "Frequency response", "Group and phase delay"] },
+        { "name": "Continuous-time signals", "items": ["Fourier series", "Fourier transform", "Sampling theorem", "Sampling and reconstruction"] },
+        { "name": "Discrete-time signals", "items": ["DTFT", "DFT", "z-transform", "FIR filter design", "IIR filter design"] }
+      ]
+    },
+    {
+      "id": 3, "name": "Electronic devices",
+      "groups": [
+        { "name": "Semiconductor physics", "items": ["Energy bands in solids", "Intrinsic and extrinsic semiconductors", "Equilibrium carrier concentration", "Direct and indirect band gaps"] },
+        { "name": "Carrier transport", "items": ["Diffusion current", "Drift current", "Mobility and resistivity", "Generation and recombination", "Poisson and continuity equations"] },
+        { "name": "Devices", "items": ["p-n junction", "Zener diode", "BJT", "MOS capacitor", "MOSFET", "MOSFET scaling", "LED", "Photodiode", "Solar cell"] }
+      ]
+    },
+    {
+      "id": 4, "name": "Analog circuits",
+      "groups": [
+        { "name": "Diode circuits", "items": ["Clipping", "Clamping", "Rectifiers"] },
+        { "name": "BJT and MOSFET amplifiers", "items": ["Biasing", "AC coupling", "Small-signal analysis", "Amplifier frequency response", "Current mirrors", "Differential amplifiers"] },
+        { "name": "Op-amp circuits", "items": ["Op-amp amplifiers", "Summers", "Differentiators and integrators", "Active filters", "Schmitt trigger", "Oscillators", "Miller compensation", "Phase margin"] }
+      ]
+    },
+    {
+      "id": 5, "name": "Digital circuits",
+      "groups": [
+        { "name": "Number representations", "items": ["Binary and integer", "Floating point"] },
+        { "name": "Combinational circuits", "items": ["Boolean algebra", "Minimisation by Karnaugh map", "Logic gates in static CMOS", "Arithmetic circuits", "Code converters", "Multiplexers", "Decoders"] },
+        { "name": "Sequential circuits", "items": ["Latches and flip-flops", "Counters", "Shift registers", "Finite state machines", "Propagation delay", "Setup and hold time", "Critical path delay"] },
+        { "name": "Data converters", "items": ["Sample and hold", "ADCs", "DACs"] },
+        { "name": "Semiconductor memories", "items": ["ROM", "SRAM", "DRAM"] },
+        { "name": "Computer organisation", "items": ["Instructions and addressing modes", "ALU", "Data path and control unit", "Instruction pipelining"] }
+      ]
+    },
+    {
+      "id": 6, "name": "Control systems",
+      "groups": [
+        { "name": "Models", "items": ["Basic components", "Feedback principle", "Transfer function", "Block diagrams", "Signal flow graphs"] },
+        { "name": "Response and stability", "items": ["Transient and steady-state analysis", "Frequency response of LTI systems", "Routh-Hurwitz criterion", "Nyquist criterion", "Bode plots", "Root locus"] },
+        { "name": "Design and state space", "items": ["Compensators", "PID control", "State variable model", "Solution of the state equation"] }
+      ]
+    },
+    {
+      "id": 7, "name": "Communications",
+      "groups": [
+        { "name": "Random processes", "items": ["Autocorrelation and power spectral density", "White noise", "Filtering random signals"] },
+        { "name": "Analog communications", "items": ["Amplitude modulation", "Angle modulation", "Spectra of AM and FM", "Superheterodyne receivers"] },
+        { "name": "Information theory", "items": ["Entropy", "Source coding", "Mutual information", "Channel capacity theorem"] },
+        { "name": "Digital communications", "items": ["PCM and DPCM", "PSK and QAM", "ASK and FSK", "Bandwidth", "Inter-symbol interference", "MAP and ML detection", "Matched filter receiver", "SNR and BER", "Error correction and Hamming codes", "CRC"] }
+      ]
+    },
+    {
+      "id": 8, "name": "Electromagnetics",
+      "groups": [
+        { "name": "Maxwell's equations", "items": ["Differential and integral forms", "Boundary conditions", "Wave equation", "Poynting vector"] },
+        { "name": "Plane waves", "items": ["Reflection and refraction", "Polarisation", "Phase and group velocity", "Propagation through media", "Skin depth"] },
+        { "name": "Transmission lines", "items": ["Line equations and characteristic impedance", "Impedance matching", "Impedance transformation", "S-parameters", "Smith chart"] },
+        { "name": "Guides and antennas", "items": ["Rectangular and circular waveguides", "Light in optical fibre", "Dipole and monopole antennas", "Linear antenna arrays"] }
+      ]
+    }
+  ]
+}

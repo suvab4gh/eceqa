@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { REPO, to } from '../site.js';
+
+const topics = await getCollection('topics');
+const solved = topics.flatMap((t) => t.data.gate.map((g) => ({ ...g, topic: t }))).sort((a, b) => b.year - a.year || a.q - b.q);
+---
+<Base title="How eceqa is checked" description="How the numbers, drawings and sources on eceqa are checked, and how to report a mistake.">
+  <article class="page">
+    <h1>How it is checked</h1>
+    <p class="lead">A wrong diagram teaches the wrong thing, and does it well. So the site is built to catch its own mistakes.</p>
+
+    <h2>One source for the physics</h2>
+    <p>Each formula is written once, either in a small C++ library that runs in your browser as WebAssembly, or in the drawing that shows it. The tests call those same functions, so a formula cannot be right in the test and wrong on the page.</p>
+
+    <h2>Worked answers are recomputed</h2>
+    <p>The answers printed in a lesson are listed in a test file next to the calculation that produces them. If someone edits a number, or changes a formula, and the two no longer agree, the test fails.</p>
+
+    <h2>Formulas are tested against independent maths</h2>
+    <p>Where it is possible, results are compared with something that does not share its code: a differential equation solved numerically, a simulation of a million noisy symbols, a brute-force search through logic circuits, or a known exact value.</p>
+
+    <h2>Real exam questions, official answers</h2>
+    <p>The past GATE questions here are described in our own words, solved by us, and compared with the key published by the organising institute.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Paper</th><th>Question</th><th>Topic</th><th>Official key</th></tr></thead>
+        <tbody>
+          {solved.map((g) => <tr><td>EC {g.year}</td><td>Q.{g.q}</td><td><a href={to(`/topics/${g.topic.id}/`)}>{g.topic.data.title}</a></td><td>{g.key}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>What the checks cannot do</h2>
+    <p>They catch wrong numbers. They cannot tell whether an explanation is clear, or whether a sentence about history is right. No professor has reviewed these lessons yet. If you teach one of these subjects, your corrections are worth more than any test.</p>
+    {REPO && <p><a href={`${REPO}/issues/new?template=mistake.yml`}>Report a mistake</a></p>}
+  </article>
+</Base>

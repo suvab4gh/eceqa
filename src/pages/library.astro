@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import papers from '../data/gate-papers.json';
+import { sections, source } from '../data/syllabus.json';
+import { to } from '../site.js';
+
+const topics = await getCollection('topics');
+const kinds = [['book', 'Books, free to read'], ['course', 'Full courses'], ['video', 'Lectures and videos'], ['notes', 'Lecture notes'], ['paper', 'Papers worth reading']];
+
+// The same source can serve several topics: list it once.
+const all = new Map();
+for (const t of topics) for (const s of t.data.sources) {
+  if (!all.has(s.url)) all.set(s.url, { ...s, topics: [] });
+  all.get(s.url).topics.push(t);
+}
+const years = Object.keys(papers).filter((k) => /^\d/.test(k)).sort().reverse();
+---
+<Base title="Library: free books, lectures and GATE papers" description="Free and legal books, lecture videos, papers and official GATE EC question papers for electronics and communication engineering.">
+  <article class="page">
+    <h1>Library</h1>
+    <p class="lead">Everything here is free to read or watch, from the author, the university or the publisher. No pirated copies.</p>
+
+    {kinds.map(([kind, name]) => {
+      const list = [...all.values()].filter((s) => s.kind === kind);
+      return list.length > 0 && (
+        <section>
+          <h2>{name}</h2>
+          <ul class="sources">
+            {list.map((s) => (
+              <li>
+                <a href={s.url}>{s.title}</a>
+                <span>{s.by}</span>
+                <p>{s.use}</p>
+                <p class="for">For: {s.topics.map((t, i) => <>{i > 0 && ', '}<a href={to(`/topics/${t.id}/`)}>{t.data.title}</a></>)}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    })}
+
+    <section>
+      <h2>GATE EC papers</h2>
+      <p>These are the official question papers and answer keys, hosted by IIT Madras. Their <a href={papers.archive}>archive page</a> also has papers back to 2007. The <a href={source}>GATE 2027 EC syllabus</a> is there too, and this site follows its {sections.length} sections.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Year</th><th>Question paper</th><th>Answer key</th></tr></thead>
+          <tbody>{years.map((y) => <tr><td>{y}</td><td><a href={papers[y].paper}>EC {y} paper</a></td><td><a href={papers[y].key}>EC {y} key</a></td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Finding more videos</h2>
+      <p><a href="https://hackertube.org">HackerTube</a>, by Andrej Karpathy, sorts videos that Hacker News readers have recommended over the years into topics. It covers far more than electronics, so treat it as a place to explore, and check what you find against a textbook.</p>
+    </section>
+  </article>
+</Base>
